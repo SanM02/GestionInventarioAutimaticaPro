@@ -32,35 +32,65 @@
     <table class="table table-hover table-bordered align-middle shadow-sm rounded">
       <thead class="table-primary text-center align-middle">
         <tr>
-          <th><i class="fas fa-box"></i> Nombre</th>
-          <th><i class="fas fa-tags"></i> Categoría</th>
-          <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
-          <th><i class="fas fa-cubes"></i> Cantidad</th>
-          <th><i class="fas fa-calendar-plus"></i> Fecha ingreso</th>
-          <th><i class="fas fa-dollar-sign"></i> Precio</th>
+          <th>Código</th>
+          <th>Nombre del repuesto</th>
+          <th>Categoría</th>
+          <th>Marca</th>
+          <th>Modelo compatible</th>
+          <th>Descripción</th>
+          <th>Stock actual</th>
+          <th>Stock mínimo</th>
+          <th>Precio de costo</th>
+          <th>Precio de venta</th>
+          <th>Proveedor</th>
+          <th>Fecha de ingreso</th>
+          <th>Ubicación física</th>
           <th><i class="fas fa-cogs"></i> Acciones</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let producto of productosPagina" class="text-center">
+        <tr *ngFor="let producto of productosPagina; trackBy: trackByProductoId" class="text-center">
+          <td>{{ producto.codigo }}</td>
           <td class="fw-semibold">{{ producto.nombre }}</td>
-          <td><span class="badge bg-info text-dark">{{ producto.categoria }}</span></td>
-          <td><span class="badge bg-secondary">{{ producto.ubicacion }}</span></td>
           <td>
-            <span class="badge bg-light text-dark fs-6 px-3 animate__animated animate__pulse" *ngIf="animando.has(producto); else normalCant">{{ producto.cantidad }}</span>
-            <ng-template #normalCant>
+            <span class="badge" [ngClass]="getCategoriaClass(producto)">
+              {{ producto.categoria }}
+            </span>
+          </td>
+          <td>{{ producto.marca }}</td>
+          <td>{{ producto.modeloCompatible }}</td>
+          <td>{{ producto.descripcion }}</td>
+          <td>
+            <ng-container *ngIf="editandoStock[producto.id] !== undefined; else vistaNormal">
+              <input type="number" class="form-control form-control-sm d-inline-block w-auto text-center" [(ngModel)]="editandoStock[producto.id]" min="0" style="width:70px;" />
+            </ng-container>
+            <ng-template #vistaNormal>
               <span class="badge bg-light text-dark fs-6 px-3">{{ producto.cantidad }}</span>
             </ng-template>
           </td>
+          <td>{{ producto.stockMinimo }}</td>
+          <td><span class="fw-bold text-success">₲{{ producto.precioCosto | number:'1.0-0' }}</span></td>
+          <td><span class="fw-bold text-success">₲{{ producto.precioVenta | number:'1.0-0' }}</span></td>
+          <td>{{ producto.proveedor }}</td>
           <td>{{ producto.fechaIngreso }}</td>
-          <td><span class="fw-bold text-success">${{ producto.precio }}</span></td>
+          <td><span class="badge bg-secondary">{{ producto.ubicacion }}</span></td>
           <td>
-            <button class="btn btn-outline-success btn-sm me-1" (click)="sumar(producto)" title="Agregar">
-              <i class="fas fa-plus"></i>
-            </button>
-            <button class="btn btn-outline-danger btn-sm" (click)="restar(producto)" [disabled]="producto.cantidad === 0" title="Quitar">
-              <i class="fas fa-minus"></i>
-            </button>
+            <ng-container *ngIf="editandoStock[producto.id] !== undefined; else botonesEdicion">
+              <button class="btn btn-success btn-sm me-1" (click)="guardarStock(producto)" [disabled]="guardando[producto.id]">
+                <i class="fas fa-save"></i> Guardar
+              </button>
+              <button class="btn btn-secondary btn-sm" (click)="cancelarEdicion(producto)" [disabled]="guardando[producto.id]">
+                <i class="fas fa-times"></i> Cancelar
+              </button>
+            </ng-container>
+            <ng-template #botonesEdicion>
+              <button class="btn btn-outline-success btn-sm me-1" (click)="iniciarEdicion(producto); sumar(producto)" title="Agregar">
+                <i class="fas fa-plus"></i>
+              </button>
+              <button class="btn btn-outline-danger btn-sm" (click)="iniciarEdicion(producto); restar(producto)" [disabled]="producto.cantidad === 0" title="Quitar">
+                <i class="fas fa-minus"></i>
+              </button>
+            </ng-template>
           </td>
         </tr>
       </tbody>

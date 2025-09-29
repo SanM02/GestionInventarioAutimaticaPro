@@ -20,19 +20,19 @@ import { Component } from '@angular/core';
           <td>Taladro</td>
           <td>Herramientas</td>
           <td>15</td>
-          <td>$1200</td>
+          <td>₲1200</td>
         </tr>
         <tr>
           <td>Pintura</td>
           <td>Ferretería</td>
           <td>30</td>
-          <td>$350</td>
+          <td>₲350</td>
         </tr>
         <tr>
           <td>Martillo</td>
           <td>Herramientas</td>
           <td>50</td>
-          <td>$400</td>
+          <td>₲400</td>
         </tr>
       </tbody>
     </table>

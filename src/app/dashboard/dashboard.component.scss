@@ -1,0 +1,46 @@
+.text-xs {
+  font-size: 0.7rem;
+}
+
+.card {
+  transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.fa-2x {
+  opacity: 0.3;
+}
+
+.badge-success { 
+  background-color: #28a745 !important; 
+}
+
+.badge-warning { 
+  background-color: #ffc107 !important; 
+  color: #212529 !important;
+}
+
+.badge-secondary { 
+  background-color: #6c757d !important; 
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 123, 255, 0.1);
+}
+
+.breadcrumb {
+  background-color: transparent;
+  padding: 0;
+}
+
+.card-header {
+  font-weight: 600;
+}
+
+canvas {
+  max-height: 300px !important;
+}

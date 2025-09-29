@@ -1,0 +1,64 @@
+<h2>Historial de Facturas</h2>
+<div class="mb-3">
+  <input class="form-control mb-2" placeholder="Filtrar por cliente" [(ngModel)]="filtroCliente">
+  <input class="form-control" type="date" [(ngModel)]="filtroFecha">
+</div>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th>Total</th>
+      <th>Usuario</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let f of facturasFiltradas">
+      <td>{{ f.id }}</td>
+      <td>{{ f.fecha | date:'short' }}</td>
+      <td>{{ f.nombre_cliente || f.cliente || 'Cliente no especificado' }}</td>
+      <td>₲{{ f.total | number:'1.0-0' }}</td>
+      <td>{{ f.usuario?.username || '-' }}</td>
+      <td><button class="btn btn-sm btn-info" (click)="verDetalles(f)">Ver detalles</button></td>
+    </tr>
+  </tbody>
+</table>
+
+<div *ngIf="facturaSeleccionada" class="modal show d-block" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Factura #{{ facturaSeleccionada.id }}</h5>
+        <button type="button" class="btn-close" (click)="cerrarDetalles()"></button>
+      </div>
+      <div class="modal-body">
+        <p><b>Cliente:</b> {{ facturaSeleccionada.nombre_cliente || facturaSeleccionada.cliente || 'Cliente no especificado' }}</p>
+        <p><b>Fecha:</b> {{ facturaSeleccionada.fecha | date:'short' }}</p>
+        <p><b>Total:</b> ₲{{ facturaSeleccionada.total | number:'1.0-0' }}</p>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio unitario</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of facturaSeleccionada.detalles">
+              <td>{{ d.producto }}</td>
+              <td>{{ d.cantidad }}</td>
+              <td>₲{{ d.precio_unitario | number:'1.0-0' }}</td>
+              <td>₲{{ d.subtotal | number:'1.0-0' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cerrarDetalles()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
