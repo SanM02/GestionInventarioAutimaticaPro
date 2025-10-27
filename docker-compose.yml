@@ -1,0 +1,79 @@
+services:
+  # Base de datos PostgreSQL
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: inventario_ferreteria
+      POSTGRES_USER: inventario_user
+      POSTGRES_PASSWORD: 123456789
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ferreteria_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventario_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend Django
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - DB_NAME=inventario_ferreteria
+      - DB_USER=inventario_user
+      - DB_PASSWORD=123456789
+      - DB_HOST=db
+      - DB_PORT=5432
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+    networks:
+      - ferreteria_network
+    restart: unless-stopped
+    command: >
+      sh -c "
+        echo 'Esperando a que PostgreSQL esté listo...' &&
+        until pg_isready -h db -p 5432 -U inventario_user; do
+          echo 'Esperando PostgreSQL...'
+          sleep 2
+        done &&
+        echo 'PostgreSQL está listo!' &&
+        python manage.py migrate &&
+        python manage.py shell -c \"from django.contrib.auth.models import User; User.objects.create_superuser('admin', 'admin@example.com', '123') if not User.objects.filter(username='admin').exists() else print('Superusuario admin ya existe'); print('Superusuario admin listo!')\" &&
+        echo 'Iniciando servidor Django...' &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+
+  # Frontend Angular
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - ferreteria_network
+    depends_on:
+      - backend
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  ferreteria_network:
+    driver: bridge
